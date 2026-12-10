@@ -1,75 +1,99 @@
-export type Gender = 'L' | 'P';
-export type AvatarId = 'boy1' | 'boy2' | 'girl1' | 'girl2';
-export type Finding = 'larvae' | 'risky' | 'safe';
-export type Area = 'school' | 'home';
+export type UserRole = "student" | "teacher" | "admin";
+export type AvatarId = "boy1" | "boy2" | "girl1" | "girl2";
+export type Finding = "larvae" | "risky" | "safe";
 
 export interface UserProfile {
   uid: string;
-  role: 'student';
+  role: UserRole;
   name: string;
-  username: string;
-  school: string;
-  grade: string;
-  classId: string;
-  classCode: string;
-  gender: Gender;
-  avatar: AvatarId;
+  email?: string;
+  username?: string;
+  school?: string;
+  grade?: string;
+  classId?: string;
+  classCode?: string;
+  gender?: "L" | "P";
+  avatar?: AvatarId;
+  approved?: boolean;
   createdAt: number;
 }
 
-export interface PlaceResult {
-  placeId: string;
-  area: Area;
-  finding: Finding;
-  larvaeCount: number;
-  actionId: string;
-  actionLabel: string;
-  score: number;
-  family: boolean;
-  at: number;
+export interface ClassDoc {
+  id: string;
+  name: string;
+  grade: string;
+  school: string;
+  code: string;
+  teacherId: string;
+  teacherName: string;
+  createdAt: number;
 }
 
-export interface StepState {
-  done: boolean;
-  score: number;
+export interface MissionResult {
+  id: string;
+  challengeId: string;
+  title: string;
+  place: string;
+  startedAt: number;
+  finishedAt: number;
+  day: string;
+  limitSec: number;
+  usedSec: number;
+  onTime: boolean;
+  beforeFinding: Finding;
+  larvaeSeen: number;
+  issues: string[];
+  afterClean: boolean;
   attempts: number;
-  completedAt?: number;
+  score: number;
+  bonus: number;
+  source: "ai" | "local";
 }
 
-export interface Progress {
+export interface MissionStats {
+  missions: number;
+  clean: number;
+  larvae: number;
+  great: number;
+  scoreSum: number;
+  best: number;
+  bonus: number;
+  bestStreak: number;
+}
+
+export interface DayStat {
+  n: number;
+  clean: number;
+  high: number;
+  claimed: string[];
+}
+
+export interface ProgressDoc {
   uid: string;
   classId: string;
   name: string;
   avatar: AvatarId;
   school: string;
   grade: string;
-  /** langkah tertinggi yang terbuka (1..4) */
-  currentStep: number;
-  steps: Record<string, StepState>;
   quiz: { best: number; last: number; attempts: number };
-  schoolResults: Record<string, PlaceResult>;
-  homeResults: Record<string, PlaceResult>;
-  final?: { score: number; grade: string; ending: 'a' | 'b' | 'c'; at: number };
-  /** nilai turunan (disimpan agar guru & leaderboard mudah membaca) */
+  missions: Record<string, MissionResult>;
+  stats: MissionStats;
+  daily: Record<string, DayStat>;
+  streak: number;
   poin: number;
   xp: number;
   level: number;
-  finalScore: number;
   achievements: string[];
-  activity: { step: number; label: string; at: number };
+  activity: { label: string; at: number };
   updatedAt: number;
   lastActiveAt: number;
 }
 
 export interface ActivityEvent {
   id?: string;
-  type: 'quiz' | 'place' | 'step' | 'ending' | 'login';
-  step: number;
+  type: "quiz" | "mission" | "bonus" | "login";
   title: string;
   detail: string;
-  /** Versi Inggris untuk siswa. Teks Indonesia tetap menjadi sumber untuk dasbor guru. */
-  titleEn?: string;
-  detailEn?: string;
   points: number;
   at: number;
 }
@@ -82,13 +106,7 @@ export interface LeaderEntry {
   classId: string;
   poin: number;
   level: number;
-  finalScore: number;
+  missions: number;
+  streak: number;
   updatedAt: number;
-}
-
-export interface QuizQuestion {
-  q: string;
-  options: string[];
-  answerIndex: number;
-  explanation: string;
 }

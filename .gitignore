@@ -1,5 +1,15 @@
+# dependencies
 node_modules/
-.expo/
-dist/
+
+# next.js
+.next/
+out/
+
+# env files
 .env
-*.log
+.env*.local
+
+# typescript & debug
+*.tsbuildinfo
+npm-debug.log*
+.DS_Store
